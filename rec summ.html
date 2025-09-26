@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meal Summary</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background-color: #f0f2f5;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      color:green;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      padding: 15px;
+      border-bottom: 1px solid #ddd;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .meal-name {
+      font-weight: bold;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .view-btn {
+      padding: 6px 14px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .view-btn:hover {
+      background-color: #0056b3;
+    }
+
+    .no-items {
+      text-align: center;
+      color: #888;
+      padding: 20px;
+    }
+
+    .buttons {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .back-btn,
+    .confirm-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0 10px;
+    }
+
+    .back-btn {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .back-btn:hover {
+      background-color: #495057;
+    }
+
+    .confirm-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .confirm-btn:hover {
+      background-color: #218838;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Your Selected Meals</h2>
+    <ul id="selectedList"></ul>
+
+    <div class="buttons">
+      <button class="back-btn" onclick="window.location.href='items.html'">Back to Items</button>
+      <button class="confirm-btn" onclick="window.location.href='thank.html'">Confirm & Finish</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const selectedList = document.getElementById("selectedList");
+      const selectedItems = JSON.parse(localStorage.getItem("selectedItems")) || [];
+
+      if (!selectedItems.length) {
+        selectedList.innerHTML = `<li class="no-items">You have not selected any meals.</li>`;
+        return;
+      }
+
+      selectedItems.forEach(meal => {
+        const li = document.createElement("li");
+
+        const name = document.createElement("span");
+        name.className = "meal-name";
+        name.textContent = meal.name;
+
+        const viewBtn = document.createElement("a");
+        viewBtn.href = meal.link || "#";
+        viewBtn.target = "_blank";
+        viewBtn.className = "view-btn";
+        viewBtn.textContent = "View Recipe";
+
+        li.appendChild(name);
+        li.appendChild(viewBtn);
+
+        selectedList.appendChild(li);
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+

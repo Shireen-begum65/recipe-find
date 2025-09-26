@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register/Login</title>
+  <link rel="stylesheet" href="appn.css">
+  <style>
+  body {
+      margin:10;
+      padding:20;
+      background-image: url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+}
+.center {
+  text-align: center;
+  background:pink;
+  padding: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 16px;
+    }
+	button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      font-size: 16px;
+	  background-color:green;
+    }
+    label {
+      font-size: 14px;
+      display: block;
+      text-align: left;
+      margin-left: 5px;
+    }
+    #logoutBtn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .toggle-link, .forgot-link {
+      color: black;
+      cursor: pointer;
+      font-size: 14px;
+      margin-top: 10px;
+      display: inline-block;
+      text-decoration: underline;
+    }
+    .forgot-link {
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="center">
+    <h2 id="formTitle">Register</h2>
+    <input type="text" id="username" placeholder="Name or Email"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <label id="rememberLabel" style="display:none;">
+      <input type="checkbox" id="rememberMe"> Remember Me
+    </label>
+    <button id="actionBtn" onclick="handleAuth()" bgcolor="green">Register</button>
+    <div id="forgotPasswordContainer" style="display:none;">
+      <span class="forgot-link" onclick="handleForgotPassword()">Forgot Password?</span>
+    </div>
+    <div>
+      <span id="toggleText">Already have an account? </span>
+      <span class="toggle-link" id="toggleLink" onclick="toggleForm()">Login here</span>
+    </div>
+    <button id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+  </div>
+  <script>
+    function isValidUsername(name) {
+      return /^[A-Za-z]{4,}$/.test(name);
+    }
+    function isValidPassword(pass) {
+      return /[A-Za-z]/.test(pass) && /\d/.test(pass);
+    }
+    const STORAGE_USER = "registeredUser";
+    const STORAGE_LOGGED_IN_SESSION = "loggedInUser"; 
+    const formTitle = document.getElementById("formTitle");
+    const actionBtn = document.getElementById("actionBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const toggleLink = document.getElementById("toggleLink");
+    const toggleText = document.getElementById("toggleText");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const rememberMeCheckbox = document.getElementById("rememberMe");
+    const rememberLabel = document.getElementById("rememberLabel");
+    const forgotPasswordContainer = document.getElementById("forgotPasswordContainer");
+    let isLogin = false;
+    const loggedInUserSession = sessionStorage.getItem(STORAGE_LOGGED_IN_SESSION);
+    const loggedInUserLocal = localStorage.getItem(STORAGE_LOGGED_IN_SESSION);
+    const registeredUser = JSON.parse(localStorage.getItem(STORAGE_USER));
+
+    if (loggedInUserSession || loggedInUserLocal) {
+      showLoggedIn(loggedInUserSession || loggedInUserLocal);
+    } else {
+      if (registeredUser) {
+        switchToLogin();
+      } else {
+        switchToRegister();
+      }
+    }
+    function toggleForm() {
+      if (isLogin) {
+        switchToRegister();
+      } else {
+        switchToLogin();
+      }
+    }
+    function switchToLogin() {
+      isLogin = true;
+      formTitle.innerText = "Login";
+      actionBtn.innerText = "Login";
+      toggleText.innerText = "Don't have an account? ";
+      toggleLink.innerText = "Register here";
+      forgotPasswordContainer.style.display = "block";
+      rememberLabel.style.display = "block";
+      usernameInput.value = "";
+      passwordInput.value = "";
+      rememberMeCheckbox.checked = false;
+      logoutBtn.style.display = "none";
+      usernameInput.style.display = "block";
+      passwordInput.style.display = "block";
+    }
+    function switchToRegister() {
+      isLogin = false;
+      formTitle.innerText = "Register";
+      actionBtn.innerText = "Register";
+      toggleText.innerText = "Already have an account? ";
+      toggleLink.innerText = "Login here";
+      forgotPasswordContainer.style.display = "none";
+      rememberLabel.style.display = "none";
+      usernameInput.value = "";
+      passwordInput.value = "";
+      rememberMeCheckbox.checked = false;
+      logoutBtn.style.display = "none";
+      usernameInput.style.display = "block";
+      passwordInput.style.display = "block";
+    }
+    function showLoggedIn(username) {
+      formTitle.innerText = `Welcome, ${username}!`;
+      actionBtn.style.display = "none";
+      toggleText.style.display = "none";
+      toggleLink.style.display = "none";
+      forgotPasswordContainer.style.display = "none";
+      rememberLabel.style.display = "none";
+      usernameInput.style.display = "none";
+      passwordInput.style.display = "none";
+      logoutBtn.style.display = "block";
+    }
+    function handleAuth() {
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value.trim();
+      const remember = rememberMeCheckbox.checked;
+      if (!user || !pass) {
+        alert("Please enter username and password.");
+        return;
+      }
+      if (!isValidUsername(user)) {
+        alert("Username must be at least 4 letters (A-Z, a-z) only.");
+        return;
+      }
+      if (!isValidPassword(pass)) {
+        alert("Password must contain at least 4 letter and 2 digit.");
+        return;
+      }
+      if (isLogin) {
+        if (!registeredUser) {
+          alert("No user registered yet. Please register first.");
+          switchToRegister();
+          return;
+        }
+        if (registeredUser.username === user && registeredUser.password === pass) {
+          if (!sessionStorage.getItem(STORAGE_LOGGED_IN_SESSION) && !localStorage.getItem(STORAGE_LOGGED_IN_SESSION)) {
+            if (confirm("Do you want to save your login info on this device?")) {
+              localStorage.setItem(STORAGE_LOGGED_IN_SESSION, user);
+              sessionStorage.removeItem(STORAGE_LOGGED_IN_SESSION);
+            } else {
+              sessionStorage.setItem(STORAGE_LOGGED_IN_SESSION, user);
+              localStorage.removeItem(STORAGE_LOGGED_IN_SESSION);
+            }
+          }
+          alert("Login successful!");
+          showLoggedIn(user);
+          setTimeout(() => window.location.href = "category.html", 1200);
+        } else {
+          alert("Incorrect username or password.");
+        }
+      } else {
+        localStorage.setItem(STORAGE_USER, JSON.stringify({ username: user, password: pass }));
+        if (remember) {
+          localStorage.setItem(STORAGE_LOGGED_IN_SESSION, user);
+          sessionStorage.removeItem(STORAGE_LOGGED_IN_SESSION);
+        } else {
+          sessionStorage.setItem(STORAGE_LOGGED_IN_SESSION, user);
+          localStorage.removeItem(STORAGE_LOGGED_IN_SESSION);
+        }
+        alert("Registration successful! Redirecting...");
+        showLoggedIn(user);
+        setTimeout(() => window.location.href = "category.html", 1200);
+      }
+    }
+    function logout() {
+      sessionStorage.removeItem(STORAGE_LOGGED_IN_SESSION);
+      localStorage.removeItem(STORAGE_LOGGED_IN_SESSION);
+      alert("You have been logged out.");
+      location.reload();
+    }
+    function handleForgotPassword() {
+      const user = prompt("Enter your username/email to reset password:");
+      if (!user) return;
+      if (!registeredUser || registeredUser.username !== user.trim()) {
+        alert("Username/email not found.");
+        return;
+      }
+      let newPass = prompt("Enter your new password (at least one letter and one digit):");
+      if (!newPass) return;
+      while (!isValidPassword(newPass)) {
+        newPass = prompt("Invalid password. Password must contain at least one letter and one digit. Please try again:");
+        if (!newPass) return;
+      }
+      registeredUser.password = newPass;
+      localStorage.setItem(STORAGE_USER, JSON.stringify(registeredUser));
+      alert("Password reset successful. Please login with your new password.");
+      switchToLogin();
+    }
+  </script>
+</body>
+</html>
+
+

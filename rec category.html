@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Choose Category</title>
+ <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-image: url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?auto=format&fit=crop&w=1470&q=80');
+      background-size: cover;
+      background-position: center;
+      font-family: Arial, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .center {
+      background:skyblue;
+      padding: 50px;
+      border-radius: 12px;
+      box-shadow:grid;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    select, button {
+      padding: 10px 16px;
+      font-size: 16px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+
+    button {
+      background-color:green;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color:pink;
+    }
+  </style>
+</head>
+<body>
+  <div class="center">
+    <h2>Select Food Category</h2><select id="category">
+  <option value="">-- Select Category --</option>
+  <option value="Beef">Beef</option>
+  <option value="Chicken">Chicken</option>
+  <option value="Dessert">Dessert</option>
+  <option value="Lamb">Lamb</option>
+  <option value="Pasta">Pasta</option>
+  <option value="Pork">Pork</option>
+  <option value="Seafood">Seafood</option>
+  <option value="Side">Side</option>
+  <option value="Starter">Starter</option>
+  <option value="Vegan">Vegan</option>
+  <option value="Vegetarian">Vegetarian</option>
+  <option value="Breakfast">Breakfast</option>
+  <option value="Goat">Goat</option>
+</select>
+    <button onclick="goToItems()">Show Items</button>
+  </div>
+  <script src="all1.js"></script>
+</body>
+</html>

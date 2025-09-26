@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Select Items</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    #controls {
+      margin-bottom: 20px;
+    }
+    #itemsContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .mealCard {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #f9f9f9;
+    }
+    .mealCard img {
+      width: 60px;
+      height: 60px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+    .mealCard label {
+      font-weight: bold;
+      display: block;
+    }
+    .mealCard a {
+      font-size: 0.85em;
+      color: #0077cc;
+      text-decoration: none;
+    }
+    .mealCard a:hover {
+      text-decoration: underline;
+    }
+    button {
+      padding: 8px 16px;
+      margin-right: 10px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>Select Items from Category</h2>
+  <div id="controls">
+    <button onclick="toggleSelectAll()">Select All</button>
+    <button onclick="confirmSelection()">Confirm Selection</button>
+  </div>
+  <div id="itemsContainer">
+    <p>Loading items...</p>
+  </div>
+  <script>
+    let allSelected = false;
+    function toggleSelectAll() {
+      const checkboxes = document.querySelectorAll("#itemsContainer input[type='checkbox']");
+      checkboxes.forEach(cb => cb.checked = !allSelected);
+      allSelected = !allSelected;
+    }
+function confirmSelection() {
+  const selectedMeals = [];
+  document.querySelectorAll("#itemsContainer input[type='checkbox']:checked").forEach(cb => {
+    const id = cb.getAttribute('data-id');
+    selectedMeals.push({ id, name: cb.value });
+  });
+  if (selectedMeals.length === 0) {
+    alert("Please select at least one item.");
+    return;
+  }
+  localStorage.setItem("selectedItems", JSON.stringify(selectedMeals));
+  window.location.href = "fav.html";
+}
+    if (window.location.pathname.includes("items.html")) {
+      window.addEventListener("DOMContentLoaded", async () => {
+        const category = localStorage.getItem("selectedCategory");
+        const container = document.getElementById("itemsContainer");
+        container.innerHTML = "<p>Loading meals...</p>";
+        if (!category) {
+          container.innerHTML = "<p>No category selected.</p>";
+          return;
+        }
+        try {
+          const response = await fetch(`https://www.themealdb.com/api/json/v1/1/filter.php?c=${encodeURIComponent(category)}`);
+          const data = await response.json();
+          container.innerHTML = "";
+          if (!data.meals || data.meals.length === 0) {
+            container.innerHTML = "<p>No items found for this category.</p>";
+            return;
+          }
+          data.meals.forEach(meal => {
+            const itemName = meal.strMeal;
+            const imageUrl = meal.strMealThumb;
+            const recipeLink = `https://www.themealdb.com/meal/${meal.idMeal}`;
+            const wrapper = document.createElement("div");
+            wrapper.className = "mealCard";
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.id = itemName;
+            checkbox.value = itemName;
+            const img = document.createElement("img");
+            img.src = imageUrl;
+            img.alt = itemName;
+            const textContainer = document.createElement("div");
+            const label = document.createElement("label");
+            label.htmlFor = itemName;
+            label.innerText = itemName;
+			checkbox.setAttribute('data-id', meal.idMeal);
+            const link = document.createElement("a");
+            link.href = recipeLink;
+            link.target = "_blank";
+            link.innerText = "View Recipe";
+            textContainer.appendChild(label);
+            textContainer.appendChild(link);
+            wrapper.appendChild(checkbox);
+            wrapper.appendChild(img);
+            wrapper.appendChild(textContainer);
+            container.appendChild(wrapper);
+          });
+        } catch (error) {
+          console.error("Error fetching items:", error);
+          container.innerHTML = "<p>Error loading items. Please try again later.</p>";
+        }
+      });
+    }
+  </script>
+</body>
+</html>
+

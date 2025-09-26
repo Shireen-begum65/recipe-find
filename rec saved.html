@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Saved Meals</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #f0f4f8;
+      margin: 0;
+    }
+    nav {
+      background: #0077cc;
+      padding: 10px 20px;
+      color: white;
+      display: flex;
+      gap: 15px;
+    }
+    nav a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    #savedList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding-left: 0;
+      list-style: none;
+      margin-top: 0;
+    }
+    .mealCard {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      background-color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .mealCard img {
+      width: 120px;
+      height: 120px;
+      border-radius: 6px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+    .mealCard a {
+      color: #0077cc;
+      text-decoration: none;
+      margin-top: auto;
+    }
+    .mealCard a:hover {
+      text-decoration: underline;
+    }
+    .removeBtn, .toggleSaveBtn {
+      margin: 4px;
+      padding: 6px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      color: white;
+      user-select: none;
+    }
+    .removeBtn {
+      background: #ff4c4c;
+    }
+    .removeBtn:hover {
+      background: #e04343;
+    }
+    .toggleSaveBtn.saved {
+      background: #28a745;
+    }
+    .toggleSaveBtn.unsaved {
+      background: #6c757d;
+    }
+    .toggleSaveBtn:hover {
+      opacity: 0.85;
+    }
+    button.clearAll, button.goBack {
+      margin-top: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      border-radius: 4px;
+      border: none;
+      font-weight: bold;
+      background-color: #0077cc;
+      color: white;
+      user-select: none;
+    }
+    button.clearAll:hover, button.goBack:hover {
+      background-color: #005fa3;
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="category.html">Categories</a>
+    <a href="fav.html">Favorites</a>
+    <a href="saved.html">Saved Items</a>
+  </nav>
+  <h2>Your Saved Meals</h2>
+  <ul id="savedList">
+    <li>Loading saved meals...</li>
+  </ul>
+
+  <button class="clearAll" onclick="clearSavedItems()">Clear Saved Items</button>
+  <button class="goBack" onclick="goBack()">Go Back to Favorites</button>
+
+  <script>
+    async function fetchMealById(id) {
+      const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+      const data = await res.json();
+      return data.meals ? data.meals[0] : null;
+    }
+
+    async function loadSavedItems() {
+      const savedList = document.getElementById("savedList");
+      const savedItems = JSON.parse(localStorage.getItem("savedItems") || "[]");
+      if (savedItems.length === 0) {
+        savedList.innerHTML = "<li>No saved meals yet.</li>";
+        return;
+      }
+      savedList.innerHTML = "";
+      const mealPromises = savedItems.map(item => fetchMealById(item.id));
+      const meals = await Promise.all(mealPromises);
+
+      meals.forEach(meal => {
+        if (!meal) return;
+        const li = document.createElement("li");
+        li.className = "mealCard";
+
+        const img = document.createElement("img");
+        img.src = meal.strMealThumb;
+        img.alt = meal.strMeal;
+
+        const name = document.createElement("div");
+        name.textContent = meal.strMeal;
+        name.style.fontWeight = "bold";
+        name.style.marginBottom = "8px";
+
+        const link = document.createElement("a");
+        link.href = meal.strSource || `https://www.themealdb.com/meal/${meal.idMeal}`;
+        link.target = "_blank";
+        link.textContent = "View Recipe";
+
+        // Remove button
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "removeBtn";
+        removeBtn.textContent = "Remove";
+        removeBtn.title = "Remove from saved items";
+        removeBtn.onclick = () => {
+          removeSavedItem(meal.id);
+        };
+
+        // Toggle Save/Unsave button
+        const toggleSaveBtn = document.createElement("button");
+        toggleSaveBtn.className = "toggleSaveBtn saved";
+        toggleSaveBtn.textContent = "Saved";
+        toggleSaveBtn.title = "Unsave this item";
+        toggleSaveBtn.onclick = () => {
+          toggleSave(meal.id, toggleSaveBtn);
+        };
+
+        li.appendChild(removeBtn);
+        li.appendChild(img);
+        li.appendChild(name);
+        li.appendChild(link);
+        li.appendChild(toggleSaveBtn);
+
+        savedList.appendChild(li);
+      });
+    }
+
+    function removeSavedItem(id) {
+      let savedItems = JSON.parse(localStorage.getItem("savedItems") || "[]");
+      savedItems = savedItems.filter(item => item.id !== id);
+      localStorage.setItem("savedItems", JSON.stringify(savedItems));
+      loadSavedItems();
+    }
+
+    function toggleSave(id, button) {
+      let savedItems = JSON.parse(localStorage.getItem("savedItems") || "[]");
+      const index = savedItems.findIndex(item => item.id === id);
+      if (index !== -1) {
+        // Unsave: remove from saved
+        savedItems.splice(index, 1);
+        button.className = "toggleSaveBtn unsaved";
+        button.textContent = "Unsaved";
+        button.title = "Save this item";
+      } else {
+        // Save: add to saved
+        savedItems.push({ id });
+        button.className = "toggleSaveBtn saved";
+        button.textContent = "Saved";
+        button.title = "Unsave this item";
+      }
+      localStorage.setItem("savedItems", JSON.stringify(savedItems));
+      loadSavedItems(); // Refresh list to update buttons properly
+    }
+
+    function clearSavedItems() {
+      if(confirm("Are you sure you want to clear all saved items?")) {
+        localStorage.removeItem("savedItems");
+        loadSavedItems();
+      }
+    }
+
+    function goBack() {
+      window.location.href = "fav.html";
+    }
+
+    window.onload = loadSavedItems;
+  </script>
+</body>
+</html>

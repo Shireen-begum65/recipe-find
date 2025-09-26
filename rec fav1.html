@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Favorite Meals</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h2 {
+      margin-bottom: 20px;
+    }
+    #favList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding-left: 0;
+      list-style: none;
+    }
+    .mealCard {
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 10px;
+      background-color: #f9f9f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .mealCard img {
+      width: 120px;
+      height: 120px;
+      border-radius: 6px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+
+    .mealCard a {
+      color: #0077cc;
+      text-decoration: none;
+      margin-top: auto;
+    }
+
+    .mealCard a:hover {
+      text-decoration: underline;
+    }
+    .removeBtn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ff4c4c;
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .removeBtn:hover {
+      background: #e04343;
+    }
+    button {
+      margin-top: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 14px;
+      margin-right: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Your Selected Meals</h2>
+  <ul id="favList">
+    <li>Loading your favorites...</li>
+  </ul>
+  <div>
+    <button onclick="clearFavorites()">Clear All</button>
+    <button onclick="goBack()">Go Back to Categories</button>
+  </div>
+  <script>
+    async function fetchMealById(id) {
+      const res = await fetch(`https://www.themealdb.com/api/json/v1/1/lookup.php?i=${id}`);
+      const data = await res.json();
+      return data.meals ? data.meals[0] : null;
+    }
+    async function loadFavorites() {
+      const favList = document.getElementById("favList");
+      const favorites = JSON.parse(localStorage.getItem("selectedItems") || "[]");
+      if (favorites.length === 0) {
+        favList.innerHTML = "<li>No favorites selected yet.</li>";
+        return;
+      }
+      favList.innerHTML = "";
+      const mealPromises = favorites.map(fav => fetchMealById(fav.id));
+      const meals = await Promise.all(mealPromises);
+      meals.forEach(meal => {
+        if (!meal) return;
+        const li = document.createElement("li");
+        li.className = "mealCard";
+        const removeBtn = document.createElement("button");
+        removeBtn.className = "removeBtn";
+        removeBtn.textContent = "remove";
+        removeBtn.title = "Remove from favorites";
+        removeBtn.onclick = () => removeFavorite(meal.idMeal);
+        const img = document.createElement("img");
+        img.src = meal.strMealThumb;
+        img.alt = meal.strMeal;
+        const name = document.createElement("div");
+        name.textContent = meal.strMeal;
+        name.style.fontWeight = "bold";
+        name.style.marginBottom = "8px";
+        const link = document.createElement("a");
+        link.href = meal.strSource || `https://www.themealdb.com/meal/${meal.idMeal}`;
+        link.target = "_blank";
+        link.textContent = "View Recipe";
+        li.appendChild(removeBtn);
+        li.appendChild(img);
+        li.appendChild(name);
+        li.appendChild(link);
+        favList.appendChild(li);
+      });
+    function removeFavorite(idToRemove) {
+      let favorites = JSON.parse(localStorage.getItem("selectedItems") || "[]");
+      favorites = favorites.filter(meal => meal.id !== idToRemove);
+      localStorage.setItem("selectedItems", JSON.stringify(favorites));
+      loadFavorites();
+    }
+    function clearFavorites() {
+      localStorage.removeItem("selectedItems");
+      loadFavorites();
+    }
+    function goBack() {
+      window.location.href = "category.html";
+    }
+    window.onload = loadFavorites;
+  </script>
+</body>
+</html>
